@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Assistant Rekam Medis</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe, #f0fdfa);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.app {
+    width: 100%;
+    max-width: 900px;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(135deg, #0369a1, #0d9488);
+    color: white;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    width: 55px;
+    height: 55px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+.header-info {
+    flex: 1;
+}
+
+.header-info h1 {
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.status {
+    font-size: 13px;
+    color: #dcfce7;
+}
+
+.reset {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 15px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    cursor: pointer;
+}
+
+/* CHAT AREA */
+#chat {
+    height: 380px;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.message {
+    max-width: 85%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    line-height: 1.6;
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bot {
+    background: white;
+    border: 1px solid #dbeafe;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+}
+
+.user {
+    background: #0284c7;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.name {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #0d9488;
+}
+
+.user .name {
+    color: #e0f2fe;
+}
+
+/* EXAMPLE QUESTIONS */
+.examples {
+    padding: 18px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.examples h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: #334155;
+}
+
+.question-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.question {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.question:hover {
+    background: #0284c7;
+    color: white;
+}
+
+/* INPUT */
+.input-area {
+    display: flex;
+    gap: 10px;
+    padding: 18px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#userInput {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+}
+
+#userInput:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px #e0f2fe;
+}
+
+.send {
+    background: #0284c7;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0 24px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.send:hover {
+    background: #0369a1;
+}
+
+footer {
+    text-align: center;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 12px;
+    padding: 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    body {
+        padding: 8px;
+    }
+
+    header {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .header-info h1 {
+        font-size: 17px;
+    }
+
+    .logo {
+        width: 42px;
+        height: 42px;
+        font-size: 24px;
+    }
+
+    #chat {
+        height: 320px;
+        padding: 12px;
+    }
+
+    .message {
+        max-width: 92%;
+        font-size: 14px;
+    }
+
+    .send {
+        padding: 0 14px;
+    }
+
+    .input-area, .examples {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header>
+        <div class="logo">🤖</div>
+
+        <div class="header-info">
+            <h1>AI Assistant Rekam Medis</h1>
+            <div class="status">● Online | Virtual Assistant</div>
+        </div>
+
+        <button class="reset" onclick="resetChat()">
+            Reset
+        </button>
+    </header>
+
+    <!-- AREA PERCAKAPAN -->
+    <div id="chat" aria-live="polite"></div>
+
+    <!-- CONTOH PERTANYAAN -->
+    <section class="examples">
+        <h3>💡 Contoh Pertanyaan</h3>
+
+        <div class="question-list">
+
+            <button class="question"
+            onclick="askQuestion('Apa itu rekam medis?')">
+                Pengertian Rekam Medis
+            </button>
+
+            <button class="question"
+            onclick="askQuestion('Apa itu rekam medis elektronik?')">
+                Rekam Medis Elektronik
+            </button>
+
+            <button class="question"
+            onclick="askQuestion('Apa fungsi rekam medis?')">
+                Fungsi Rekam Medis
+            </button>
+
+            <button class="question"
+            onclick="askQuestion('Apa itu kerahasiaan data pasien?')">
+                Kerahasiaan Data
+            </button>
+
+            <button class="question"
+            onclick="askQuestion('Apa itu coding medis?')">
+                Coding Medis
+            </button>
+
+            <button class="question"
+            onclick="askQuestion('Apa itu indikator nasional mutu?')">
+                Indikator Mutu
+            </button>
+
+            <button class="question"
+            onclick="askQuestion('Apa itu BPJS Kesehatan?')">
+                BPJS Kesehatan
+            </button>
+
+        </div>
+    </section>
+
+    <!-- INPUT USER -->
+    <form class="input-area" id="chatForm">
+
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Ketik pertanyaan di sini..."
+            autocomplete="off"
+            required
+        >
+
+        <button class="send" type="submit">
+            Kirim ➤
+        </button>
+
+    </form>
+
+    <footer>
+        AI Assistant Rekam Medis | Vibe Coding Project
+    </footer>
+
+</div>
+
+<script>
+
+// ELEMENT HTML
+const chat = document.getElementById("chat");
+const userInput = document.getElementById("userInput");
+const chatForm = document.getElementById("chatForm");
+
+// DATABASE JAWABAN BERDASARKAN KEYWORD
+const database = [
+
+    {
+        keywords: [
+            "rekam medis elektronik",
+            "rme",
+            "electronic medical record"
+        ],
+        answer:
+        "Rekam Medis Elektronik (RME) adalah rekam medis yang dibuat dengan menggunakan sistem elektronik untuk penyelenggaraan rekam medis.\n\n" +
+        "RME membantu meningkatkan efisiensi pelayanan, pengelolaan informasi kesehatan, dan akses data sesuai hak akses."
+    },
+
+    {
+        keywords: [
+            "fungsi rekam medis",
+            "manfaat rekam medis",
+            "kegunaan rekam medis"
+        ],
+        answer:
+        "Fungsi rekam medis antara lain:\n\n" +
+        "1. Mendukung pelayanan kesehatan.\n" +
+        "2. Menjadi bukti dokumentasi pelayanan.\n" +
+        "3. Mendukung administrasi dan pembiayaan.\n" +
+        "4. Mendukung penelitian dan pendidikan.\n" +
+        "5. Menjadi dasar evaluasi mutu pelayanan."
+    },
+
+    {
+        keywords: [
+            "kerahasiaan",
+            "privasi pasien",
+            "data pasien",
+            "rahasia pasien"
+        ],
+        answer:
+        "Kerahasiaan data pasien adalah upaya menjaga informasi kesehatan pasien agar tidak diakses atau disebarluaskan oleh pihak yang tidak berwenang.\n\n" +
+        "Petugas kesehatan wajib menjaga kerahasiaan informasi pasien sesuai ketentuan yang berlaku."
+    },
+
+    {
+        keywords: [
+            "coding",
+            "kode medis",
+            "pengkodean",
+            "icd"
+        ],
+        answer:
+        "Coding medis adalah proses pemberian kode terhadap diagnosis, tindakan, atau prosedur medis berdasarkan klasifikasi yang berlaku.\n\n" +
+        "Contohnya adalah penggunaan ICD untuk klasifikasi penyakit."
+    },
+
+    {
+        keywords: [
+            "indikator nasional mutu",
+            "indikator mutu",
+            "inm",
+            "mutu pelayanan"
+        ],
+        answer:
+        "Indikator Nasional Mutu (INM) merupakan tolok ukur untuk menilai dan mengevaluasi mutu pelayanan kesehatan.\n\n" +
+        "Contohnya meliputi kepatuhan kebersihan tangan, penggunaan APD, identifikasi pasien, dan kepuasan pasien."
+    },
+
+    {
+        keywords: [
+            "bpjs",
+            "jkn",
+            "jaminan kesehatan"
+        ],
+        answer:
+        "BPJS Kesehatan adalah badan hukum publik yang menyelenggarakan program Jaminan Kesehatan Nasional (JKN).\n\n" +
+        "Program ini bertujuan memberikan perlindungan agar peserta memperoleh manfaat pelayanan kesehatan sesuai ketentuan."
+    },
+
+    {
+        keywords: [
+            "petugas rekam medis",
+            "perekam medis",
+            "pmik"
+        ],
+        answer:
+        "Perekam Medis dan Informasi Kesehatan (PMIK) merupakan tenaga yang memiliki kompetensi dalam pengelolaan rekam medis dan informasi kesehatan.\n\n" +
+        "Tugasnya antara lain pengelolaan data, pengkodean, pelaporan, dan menjaga mutu informasi kesehatan."
+    },
+
+    {
+        keywords: [
+            "permenkes 24",
+            "peraturan rekam medis",
+            "regulasi rekam medis"
+        ],
+        answer:
+        "Salah satu regulasi yang mengatur rekam medis di Indonesia adalah Peraturan Menteri Kesehatan Nomor 24 Tahun 2022 tentang Rekam Medis.\n\n" +
+        "Peraturan tersebut mengatur penyelenggaraan rekam medis, termasuk rekam medis elektronik."
+    },
+
+    {
+        keywords: [
+            "identifikasi pasien"
+        ],
+        answer:
+        "Identifikasi pasien adalah proses memastikan kesesuaian identitas pasien sebelum memberikan pelayanan kesehatan.\n\n" +
+        "Identifikasi dapat menggunakan minimal dua identitas yang sesuai, seperti nama lengkap dan tanggal lahir."
+    },
+
+    {
+        keywords: [
+            "rekam medis"
+        ],
+        answer:
+        "Rekam medis adalah dokumen yang berisi data identitas pasien, pemeriksaan, pengobatan, tindakan, dan pelayanan lain yang telah diberikan kepada pasien.\n\n" +
+        "Rekam medis berperan penting dalam mendukung pelayanan kesehatan dan pengelolaan informasi pasien."
+    },
+
+    {
+        keywords: [
+            "halo",
+            "hai",
+            "hello",
+            "selamat pagi",
+            "selamat siang",
+            "selamat malam"
+        ],
+        answer:
+        "Halo! 👋 Selamat datang di AI Assistant Rekam Medis.\n\n" +
+        "Silakan ajukan pertanyaan seputar rekam medis dan informasi kesehatan."
+    },
+
+    {
+        keywords: [
+            "terima kasih",
+            "makasih",
+            "thanks"
+        ],
+        answer:
+        "Sama-sama! 😊 Silakan ajukan pertanyaan lainnya jika diperlukan."
+    }
+
+];
+
+// MENAMPILKAN PESAN
+function addMessage(message, sender) {
+
+    const bubble = document.createElement("div");
+    bubble.className = "message " + sender;
+
+    const name = document.createElement("div");
+    name.className = "name";
+
+    name.textContent =
+        sender === "bot"
+        ? "🤖 AI Assistant"
+        : "👤 User";
+
+    const content = document.createElement("div");
+    content.textContent = message;
+
+    bubble.appendChild(name);
+    bubble.appendChild(content);
+
+    chat.appendChild(bubble);
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+// NORMALISASI PERTANYAAN
+function normalize(text) {
+    return text
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+// MENCARI JAWABAN
+function getAnswer(question) {
+
+    const normalized = normalize(question);
+
+    let bestMatch = null;
+    let highestScore = 0;
+
+    database.forEach(item => {
+
+        item.keywords.forEach(keyword => {
+
+            const key = normalize(keyword);
+
+            if ((" " + normalized + " ")
+                .includes(" " + key + " ")) {
+
+                const score = key.length;
+
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatch = item;
+                }
+            }
+
+        });
+
+    });
+
+    if (bestMatch) {
+        return bestMatch.answer;
+    }
+
+    return "Maaf, saya belum memiliki informasi untuk pertanyaan tersebut.\n\n" +
+           "Silakan tanyakan tentang rekam medis, RME, coding medis, " +
+           "BPJS Kesehatan, kerahasiaan pasien, atau indikator mutu.";
+}
+
+// MEMPROSES PERTANYAAN
+function askQuestion(question) {
+
+    const text = question.trim();
+
+    if (!text) return;
+
+    addMessage(text, "user");
+
+    const answer = getAnswer(text);
+
+    addMessage(answer, "bot");
+
+    userInput.value = "";
+    userInput.focus();
+}
+
+// KIRIM MELALUI FORM ATAU ENTER
+chatForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    askQuestion(userInput.value);
+
+});
+
+// RESET PERCAKAPAN
+function resetChat() {
+
+    chat.innerHTML = "";
+
+    addMessage(
+        "Halo! 👋 Saya AI Assistant Rekam Medis.\n\n" +
+        "Saya siap membantu menjawab pertanyaan seputar rekam medis " +
+        "dan informasi kesehatan.\n\n" +
+        "Silakan ketik pertanyaan atau pilih contoh pertanyaan di bawah.",
+        "bot"
+    );
+
+    userInput.value = "";
+}
+
+// PESAN AWAL
+resetChat();
+
+</script>
+
+</body>
+</html>
